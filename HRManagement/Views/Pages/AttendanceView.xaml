@@ -1,0 +1,129 @@
+﻿<UserControl x:Class="HRManagement.Views.Pages.AttendanceView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:local="clr-namespace:HRManagement.Views.Pages"
+             xmlns:controls="clr-namespace:HRManagement.Controls"
+             xmlns:fa="clr-namespace:FontAwesome.Sharp;assembly=FontAwesome.Sharp"
+             mc:Ignorable="d"
+             Background="Transparent">
+
+    <!--
+        No per-view resource merge here: AttendanceResources.xaml (converters,
+        status brushes, calendar/button styles) is merged once at the app
+        level in App.xaml, so every view - including AttendanceCalendarView -
+        resolves the same StaticResources. Re-merging it per-view previously
+        caused the duplicate-resource-key ambiguity described in
+        AttendanceResources.xaml.
+
+        Right column redesign: the legend previously lived here as its own
+        block - it now lives at the bottom of AttendanceCalendarView itself
+        (shared with ManageAttendancesView), so this page's right column is
+        just: Total Hours This Month card -> Summary card -> Check In button
+        -> Check Out button.
+    -->
+
+    <Grid Margin="20">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="3*" />
+            <ColumnDefinition Width="1*" />
+        </Grid.ColumnDefinitions>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <!-- Header -->
+        <StackPanel Grid.Row="0"
+                    Grid.ColumnSpan="2"
+                    Orientation="Vertical"
+                    VerticalAlignment="Top"
+                    Margin="0,0,0,10">
+            <TextBlock Text="Attendance" 
+                       FontSize="30" 
+                       FontWeight="Bold" 
+                       Foreground="{DynamicResource PrimaryTextBrush}" />
+            <TextBlock Text="Your monthly attendance tracker"
+                       FontSize="13"
+                       Foreground="{DynamicResource SecondaryTextBrush}"
+                       Margin="0,4,0,0"/>
+        </StackPanel>
+
+        <!-- Left: Calendar (now includes its own bottom legend) -->
+        <Border Grid.Row="1" Grid.Column="0" Background="{DynamicResource CardBackgroundBrush}" CornerRadius="10" Padding="16"
+                BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1">
+            <!-- DataContext flows through implicitly: this page's own
+                 AttendanceViewModel is exactly what AttendanceCalendarView expects. -->
+            <controls:AttendanceCalendarView />
+        </Border>
+
+        <!-- Right: Total hours card, summary card, Check In, Check Out -->
+        <StackPanel Grid.Row="1" Grid.Column="1" Margin="12,0,0,0">
+
+            <!-- Total hours worked this month -->
+            <Border Style="{StaticResource StatCardStyle}" Margin="0,0,0,12">
+                <StackPanel Orientation="Horizontal">
+                    <Border Style="{StaticResource StatIconBadgeStyle}" Background="{DynamicResource PrimaryBadgeBrush}">
+                        <fa:IconBlock Icon="Clock" Width="18" Height="18" Foreground="{DynamicResource PrimaryBrush}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    </Border>
+                    <StackPanel Margin="12,0,0,0" VerticalAlignment="Center">
+                        <TextBlock Text="Total Hours This Month" Foreground="{DynamicResource SecondaryTextBrush}" FontSize="12"/>
+                        <TextBlock Text="{Binding TotalHoursThisMonthDisplay}" FontSize="20" FontWeight="Bold" Foreground="{DynamicResource PrimaryTextBrush}"/>
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+
+            <!-- Summary card -->
+            <Border Background="{DynamicResource CardBackgroundBrush}" CornerRadius="10" Padding="16" Margin="0,0,0,12"
+                    BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1">
+                <StackPanel>
+                    <TextBlock Text="Summary" FontSize="18" FontWeight="Bold" Foreground="{DynamicResource PrimaryTextBrush}" Margin="0,0,0,10" />
+
+                    <StackPanel Orientation="Horizontal" Margin="0,4">
+                        <TextBlock Text="Days worked:" Width="120" Foreground="{DynamicResource SecondaryTextBrush}" />
+                        <TextBlock Text="{Binding TotalDaysWorked}" FontWeight="Bold" Foreground="{DynamicResource PrimaryTextBrush}" />
+                    </StackPanel>
+
+                    <StackPanel Orientation="Horizontal" Margin="0,4">
+                        <TextBlock Text="On-time days:" Width="120" Foreground="{DynamicResource SecondaryTextBrush}" />
+                        <TextBlock Text="{Binding TotalOnTime}" FontWeight="Bold" Foreground="{DynamicResource SuccessBrush}" />
+                    </StackPanel>
+
+                    <StackPanel Orientation="Horizontal" Margin="0,4">
+                        <TextBlock Text="Late days:" Width="120" Foreground="{DynamicResource SecondaryTextBrush}" />
+                        <TextBlock Text="{Binding TotalLate}" FontWeight="Bold" Foreground="{DynamicResource WarningBrush}" />
+                    </StackPanel>
+
+                    <StackPanel Orientation="Horizontal" Margin="0,4">
+                        <TextBlock Text="Absent days:" Width="120" Foreground="{DynamicResource SecondaryTextBrush}" />
+                        <TextBlock Text="{Binding TotalAbsent}" FontWeight="Bold" Foreground="{DynamicResource DangerBrush}" />
+                    </StackPanel>
+
+                    <StackPanel Orientation="Horizontal" Margin="0,4">
+                        <TextBlock Text="OT days:" Width="120" Foreground="{DynamicResource SecondaryTextBrush}" />
+                        <TextBlock Text="{Binding TotalOtDays}" FontWeight="Bold" Foreground="{DynamicResource PrimaryBrush}" />
+                    </StackPanel>
+
+                    <StackPanel Orientation="Horizontal" Margin="0,4">
+                        <TextBlock Text="Day Off days:" Width="120" Foreground="{DynamicResource SecondaryTextBrush}" />
+                        <TextBlock Text="{Binding TotalDayOffDays}" FontWeight="Bold" Foreground="{DynamicResource PrimaryTextBrush}" />
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+
+            <!-- Check In -->
+            <Button Content="Check In"
+                    Style="{StaticResource CheckInButtonStyle}"
+                    Command="{Binding CheckInCommand}"
+                    Margin="0,0,0,12" />
+
+            <!-- Check Out -->
+            <Button Content="Check Out"
+                    Style="{StaticResource CheckOutButtonStyle}"
+                    Command="{Binding CheckOutCommand}" />
+
+        </StackPanel>
+
+    </Grid>
+</UserControl>

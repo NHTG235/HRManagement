@@ -1,0 +1,7 @@
+<Solution>
+  <Project Path="HRManagement/HRManagement.csproj" />
+  <Project Path="HRManagementDB/HRManagementDB.sqlproj" Id="bdc1ceca-56cc-48c7-80d6-16cd06d7fe0d">
+    <Build />
+    <Deploy />
+  </Project>
+</Solution>
